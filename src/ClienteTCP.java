@@ -27,7 +27,32 @@ public class ClienteTCP {
                      new OutputStreamWriter(socket.getOutputStream(), StandardCharsets.UTF_8), true);
              Scanner teclado = new Scanner(System.in)) {
 
-            System.out.println("Conectado. Intenta adivinar el numero ('adios' para salir).");
+            while (true) {
+                System.out.print("Identifícate escribiendo HOLA <nombre> (por ejemplo, HOLA Ana): ");
+                if (!teclado.hasNextLine()) {
+                    return;
+                }
+
+                String saludo = teclado.nextLine().trim();
+                out.println(saludo);
+
+                String respuesta = in.readLine();
+                if (respuesta == null) {
+                    System.out.println("El servidor ha cerrado la conexión.");
+                    return;
+                }
+                System.out.println(respuesta);
+
+                if (respuesta.startsWith("OK Hola, ")) {
+                    break;
+                }
+                if (!respuesta.startsWith("ERR Identifícate con HOLA")) {
+                    return;
+                }
+            }
+
+            System.out.println("Conectado. Adivina un número del 1 al 100. "
+                    + "Escribe RECORD para consultar el récord o ADIOS para salir.");
             while (true) {
                 System.out.print("> ");
                 if (!teclado.hasNextLine()) {    // fin de la entrada (Ctrl+D)
@@ -36,14 +61,14 @@ public class ClienteTCP {
                 String linea = teclado.nextLine();
                 out.println(linea);              // enviamos la línea
 
-                String respuesta = in.readLine();
-                if (respuesta == null) {         // el servidor ha cerrado
+                String respuestaComando = in.readLine();
+                if (respuestaComando == null) {  // el servidor ha cerrado
                     System.out.println("El servidor ha cerrado la conexión.");
                     break;
                 }
-                System.out.println(respuesta);
+                System.out.println(respuestaComando);
 
-                if (linea.trim().equalsIgnoreCase("adios")) {
+                if (linea.trim().equalsIgnoreCase("ADIOS")) {
                     break;
                 }
             }

@@ -5,8 +5,8 @@ import java.nio.charset.StandardCharsets;
 import java.util.concurrent.ThreadLocalRandom;
 
 public class HiloCliente extends Thread {
-    private Socket socket;
-    private Record record;
+    private final Socket socket;
+    private final Record record;
 
     public HiloCliente(Socket socket, Record record) {
         this.socket = socket;
@@ -17,6 +17,7 @@ public class HiloCliente extends Thread {
     public void run() {
         int solucion = ThreadLocalRandom.current().nextInt(1, 101);
         int intentos = 0;
+        String nombre = null;
         String quien = socket.getInetAddress().getHostAddress() + ":" + socket.getPort();
         System.out.println("Cliente conectado: " + quien);
 
@@ -29,14 +30,34 @@ public class HiloCliente extends Thread {
             String linea;
             // readLine() devuelve null cuando el cliente cierra la conexión ordenadamente
             while ((linea = in.readLine()) != null) {
-                if (linea.trim().equalsIgnoreCase("adios")) {
+                String comando = linea.trim();
+
+                if (nombre == null) {
+                    String[] partes = comando.split("\\s+", 2);
+                    if (partes.length == 2
+                            && partes[0].equalsIgnoreCase("HOLA")
+                            && !partes[1].trim().isEmpty()) {
+                        nombre = partes[1].trim();
+                        out.println("OK Hola, " + nombre);
+                    } else {
+                        out.println("ERR Identifícate con HOLA");
+                    }
+                    continue;
+                }
+
+                if (comando.equalsIgnoreCase("ADIOS")) {
                     out.println("OK Hasta luego");
                     System.out.println("El cliente " + quien + " se despide.");
                     return;
                 }
 
+                if (comando.equalsIgnoreCase("RECORD")) {
+                    out.println(record.getRecord());
+                    continue;
+                }
+
                 try {
-                    int numero = Integer.parseInt(linea.trim());
+                    int numero = Integer.parseInt(comando);
 
                     if (numero < 1 || numero > 100) {
                         out.println("ERR Comando no válido");
@@ -50,6 +71,7 @@ public class HiloCliente extends Thread {
                         out.println("MAYOR");
                     } else {
                         out.println("ACIERTO en " + intentos + " intentos");
+                        record.actualizarRecord(nombre, intentos);
                         solucion = ThreadLocalRandom.current().nextInt(1, 101);
                         intentos = 0;
                     }
