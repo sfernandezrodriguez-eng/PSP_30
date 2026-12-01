@@ -46,7 +46,6 @@ public class ClienteTCP {
                 if (linea.trim().equalsIgnoreCase("adios")) {
                     break;
                 }
-
             }
         } catch (ConnectException e) {
             System.out.println("No hay ningún servidor escuchando en " + HOST + ":" + PUERTO + ".");
